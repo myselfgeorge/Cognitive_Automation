@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Autonomy Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --midnight: #0a0e27;
+            --deep-blue: #1a2332;
+            --electric: #00d9ff;
+            --amber: #ffa726;
+            --coral: #ff6b6b;
+            --mint: #4ecdc4;
+            --cream: #f7f7f2;
+            --silver: #94a3b8;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Archivo', sans-serif;
+            background: linear-gradient(135deg, var(--midnight) 0%, var(--deep-blue) 100%);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.6s forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Welcome Screen */
+        .welcome-header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .main-title {
+            font-family: 'Fraunces', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--electric), var(--mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--silver);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+
+        .intro-text {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--electric);
+            padding: 30px;
+            border-radius: 8px;
+            margin: 40px 0;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .intro-text strong {
+            color: var(--electric);
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            background: var(--mint);
+            color: var(--midnight);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--electric), var(--mint));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .module-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-4px);
+            border-color: var(--electric);
+        }
+
+        .module-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .module-number {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            color: var(--electric);
+            margin-bottom: 8px;
+        }
+
+        .module-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--cream);
+        }
+
+        .module-desc {
+            font-size: 0.9rem;
+            color: var(--silver);
+            line-height: 1.5;
+        }
+
+        /* Exercise Screen */
+        .exercise-header {
+            margin-bottom: 40px;
+        }
+
+        .exercise-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: var(--electric);
+        }
+
+        .exercise-description {
+            font-size: 1.1rem;
+            color: var(--silver);
+            line-height: 1.7;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--electric), var(--mint));
+            width: 0;
+            transition: width 0.5s ease;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            margin-bottom: 24px;
+            color: var(--cream);
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: var(--cream);
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Archivo', sans-serif;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--electric);
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            background: rgba(0, 217, 255, 0.15);
+            border-color: var(--electric);
+        }
+
+        .slider-container {
+            margin: 30px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--silver);
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--electric);
+            cursor: pointer;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--electric);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--electric);
+            margin-top: 12px;
+        }
+
+        .text-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: var(--cream);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Archivo', sans-serif;
+            margin-top: 16px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--electric);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .feedback-card {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(78, 205, 196, 0.1));
+            border: 1px solid var(--electric);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--electric);
+        }
+
+        .feedback-text {
+            line-height: 1.7;
+            color: var(--cream);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-family: 'Archivo', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--electric);
+            color: var(--midnight);
+        }
+
+        .btn-primary:hover {
+            background: var(--mint);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--cream);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 40px;
+            margin: 40px 0;
+        }
+
+        .score-number {
+            font-family: 'Fraunces', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--electric);
+            margin-bottom: 16px;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            color: var(--silver);
+        }
+
+        .insight-box {
+            background: rgba(255, 167, 38, 0.1);
+            border-left: 4px solid var(--amber);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .insight-title {
+            font-weight: 700;
+            color: var(--amber);
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--silver);
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: var(--electric);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--deep-blue);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            color: var(--electric);
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--silver);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: var(--cream);
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-family: 'Archivo', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--electric);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        #certificateCanvas {
+            display: none;
+            max-width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .certificate-preview {
+            margin: 24px 0;
+            text-align: center;
+        }
+
+        .download-options {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .download-options .btn {
+            flex: 1;
+        }
+
+        @media (max-width: 768px) {
+            .download-options {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.1rem;
+            }
+
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome" class="screen active">
+            <div class="welcome-header">
+                <h1 class="main-title">Cognitive Autonomy Lab</h1>
+                <p class="subtitle">Train your mind for the age of artificial intelligence</p>
+            </div>
+
+            <div class="intro-text">
+                <p>If AI does most procedural thinking, humans must specialize in <strong>meta-reasoning</strong>, <strong>assumption auditing</strong>, <strong>judgment under uncertainty</strong>, <strong>narrative resistance</strong>, and <strong>epistemic independence</strong>.</p>
+                <p style="margin-top: 16px;">This lab contains ten exercises designed to strengthen your cognitive autonomy. Each module challenges a different aspect of independent thinking.</p>
+                <p style="margin-top: 16px;"><strong>Complete all ten modules to earn a certificate of completion</strong> from Dr. Babu George, which you can download and share on LinkedIn to demonstrate your commitment to cognitive independence.</p>
+            </div>
+
+            <div id="completionTracker" style="background: rgba(0, 217, 255, 0.08); border: 1px solid rgba(0, 217, 255, 0.2); border-radius: 8px; padding: 16px; margin: 30px 0; text-align: center; display: none;">
+                <div style="font-size: 0.9rem; color: var(--silver); margin-bottom: 8px;">Your Progress</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: var(--electric);"><span id="completedCount">0</span>/10 Modules Completed</div>
+                <div id="certificateButton" style="margin-top: 16px; display: none;">
+                    <button class="btn btn-primary" onclick="promptForCertificate()" style="background: var(--mint);">
+                        Download Your Certificate
+                    </button>
+                </div>
+            </div>
+
+            <div class="module-grid">
+                <div class="module-card" onclick="startModule('calibration')" data-module="calibration">
+                    <div class="module-number">01</div>
+                    <div class="module-title">Calibration Arena</div>
+                    <div class="module-desc">Train probabilistic thinking and reduce overconfidence</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('belief')" data-module="belief">
+                    <div class="module-number">02</div>
+                    <div class="module-title">Belief Disassembler</div>
+                    <div class="module-desc">Examine your beliefs and their foundations</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('bias')" data-module="bias">
+                    <div class="module-number">03</div>
+                    <div class="module-title">Bias Interruption</div>
+                    <div class="module-desc">Catch cognitive biases in real time</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('narrative')" data-module="narrative">
+                    <div class="module-number">04</div>
+                    <div class="module-title">Narrative Distortion Lab</div>
+                    <div class="module-desc">Separate facts from stories you tell yourself</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('identity')" data-module="identity">
+                    <div class="module-number">05</div>
+                    <div class="module-title">Identity Stress Test</div>
+                    <div class="module-desc">Challenge rigid self-concepts</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('ignorance')" data-module="ignorance">
+                    <div class="module-number">06</div>
+                    <div class="module-title">Strategic Ignorance Radar</div>
+                    <div class="module-desc">Measure confidence against actual knowledge</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('coexistence')" data-module="coexistence">
+                    <div class="module-number">07</div>
+                    <div class="module-title">AI Co-Existence Challenge</div>
+                    <div class="module-desc">Learn to supervise AI, not submit to it</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('reverseFailure')" data-module="reverseFailure">
+                    <div class="module-number">08</div>
+                    <div class="module-title">Reverse Failure Generator</div>
+                    <div class="module-desc">Plan success by inverting failure paths</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('emotionalSignal')" data-module="emotionalSignal">
+                    <div class="module-number">09</div>
+                    <div class="module-title">Emotional Signal Detector</div>
+                    <div class="module-desc">Build emotional metacognition and awareness</div>
+                </div>
+
+                <div class="module-card" onclick="startModule('uncertaintyTolerance')" data-module="uncertaintyTolerance">
+                    <div class="module-number">10</div>
+                    <div class="module-title">Uncertainty Tolerance Meter</div>
+                    <div class="module-desc">Practice decision-making with incomplete data</div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>Designed by <a href="https://www.linkedin.com/in/beingbabu/" target="_blank">Professor Babu George</a></p>
+                <p style="margin-top: 8px; font-size: 0.85rem; opacity: 0.7;">Training cognitive independence for the AI age</p>
+            </div>
+        </div>
+
+        <!-- Calibration Arena -->
+        <div id="calibration" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Calibration Arena</h2>
+                <p class="exercise-description">Humans tend to be overconfident in their predictions. This exercise helps you calibrate your probabilistic thinking.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="calibrationProgress"></div>
+            </div>
+
+            <div id="calibrationContent"></div>
+        </div>
+
+        <!-- Belief Disassembler -->
+        <div id="belief" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Belief Disassembler</h2>
+                <p class="exercise-description">Take apart your beliefs piece by piece. Understand what you really think and why.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="beliefProgress"></div>
+            </div>
+
+            <div id="beliefContent"></div>
+        </div>
+
+        <!-- Bias Interruption -->
+        <div id="bias" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Bias Interruption Simulator</h2>
+                <p class="exercise-description">Emotional reactions trigger cognitive biases. Learn to catch them before they distort your thinking.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="biasProgress"></div>
+            </div>
+
+            <div id="biasContent"></div>
+        </div>
+
+        <!-- Narrative Distortion Lab -->
+        <div id="narrative" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Narrative Distortion Lab</h2>
+                <p class="exercise-description">Your mind creates stories from raw data. Practice separating what happened from the story you tell about it.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="narrativeProgress"></div>
+            </div>
+
+            <div id="narrativeContent"></div>
+        </div>
+
+        <!-- Identity Stress Test -->
+        <div id="identity" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Identity Stress Test</h2>
+                <p class="exercise-description">Rigid identities break under pressure. Explore the flexibility of who you think you are.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="identityProgress"></div>
+            </div>
+
+            <div id="identityContent"></div>
+        </div>
+
+        <!-- Strategic Ignorance Radar -->
+        <div id="ignorance" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Strategic Ignorance Radar</h2>
+                <p class="exercise-description">Confidence without knowledge is dangerous. Measure the gap between what you think you know and what you actually know.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="ignoranceProgress"></div>
+            </div>
+
+            <div id="ignoranceContent"></div>
+        </div>
+
+        <!-- AI Co-Existence Challenge -->
+        <div id="coexistence" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">AI Co-Existence Challenge</h2>
+                <p class="exercise-description">AI will be your partner, not your replacement. Learn when to trust it, when to question it, and when to override it.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="coexistenceProgress"></div>
+            </div>
+
+            <div id="coexistenceContent"></div>
+        </div>
+
+        <!-- Reverse Failure Generator -->
+        <div id="reverseFailure" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Reverse Failure Generator</h2>
+                <p class="exercise-description">Sometimes the best way to plan success is to imagine failure first, then invert every step.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="reverseFailureProgress"></div>
+            </div>
+
+            <div id="reverseFailureContent"></div>
+        </div>
+
+        <!-- Emotional Signal Detector -->
+        <div id="emotionalSignal" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Emotional Signal Detector</h2>
+                <p class="exercise-description">Emotions are signals, not facts. Learn to decode what they're telling you before they distort your judgment.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="emotionalSignalProgress"></div>
+            </div>
+
+            <div id="emotionalSignalContent"></div>
+        </div>
+
+        <!-- Uncertainty Tolerance Meter -->
+        <div id="uncertaintyTolerance" class="screen">
+            <div class="exercise-header">
+                <h2 class="exercise-title">Uncertainty Tolerance Meter</h2>
+                <p class="exercise-description">The AI age means permanent ambiguity. Practice making decisions when you'll never have all the information.</p>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="uncertaintyToleranceProgress"></div>
+            </div>
+
+            <div id="uncertaintyToleranceContent"></div>
+        </div>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div id="certificateModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Congratulations!</h2>
+            <p style="text-align: center; color: var(--silver); margin-bottom: 24px;">
+                You've completed all ten modules of the Cognitive Autonomy Lab. Enter your name to generate your certificate of completion.
+            </p>
+            <div class="form-group">
+                <label class="form-label" for="participantName">Your Full Name</label>
+                <input type="text" id="participantName" class="form-input" placeholder="Enter your name as you'd like it to appear">
+            </div>
+            <div class="certificate-preview">
+                <canvas id="certificateCanvas" width="1200" height="900"></canvas>
+                <img id="certificateImage" style="max-width: 100%; display: none; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
+            </div>
+            <div id="certificateActions" style="display: none;">
+                <div class="download-options">
+                    <button class="btn btn-primary" onclick="downloadCertificate('png')">Download PNG</button>
+                    <button class="btn btn-primary" onclick="downloadCertificate('pdf')">Download PDF</button>
+                </div>
+                <div style="margin-top: 16px; text-align: center;">
+                    <button class="btn btn-secondary" onclick="closeCertificateModal()">Close</button>
+                </div>
+            </div>
+            <div id="generateButton">
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="generateCertificate()">Generate Certificate</button>
+                    <button class="btn btn-secondary" onclick="closeCertificateModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function startModule(moduleId) {
+            showScreen(moduleId);
+            initModule(moduleId);
+        }
+
+        function returnHome() {
+            showScreen('welcome');
+        }
+
+        // Module Data
+        const modules = {
+            calibration: {
+                scenarios: [
+                    {
+                        text: "A startup with a famous founder (who has had 2 previous successful exits) launches a new AI product. What is the probability it succeeds within 2 years?",
+                        baseline: 25,
+                        feedback: "Base rate for startup success is around 10-25%, even with experienced founders. Famous founders slightly improve odds, but 2 years is aggressive. Most overestimate this due to availability bias (hearing about successes more than failures)."
+                    },
+                    {
+                        text: "You send a professional contact a thoughtful message asking for career advice. What is the probability they respond within 24 hours?",
+                        baseline: 35,
+                        feedback: "Response rates to professional networking messages average 30-40%. People often overestimate based on optimism bias or their own response habits. Timing, relationship strength, and message quality matter."
+                    },
+                    {
+                        text: "A medical AI diagnostic tool is correct 92% of the time. It diagnoses you with a rare condition. What is the probability the diagnosis is correct?",
+                        baseline: 15,
+                        feedback: "This requires Bayes' theorem thinking. For rare conditions (say, 1% prevalence), even a 92% accurate test produces many false positives. The actual probability might be closer to 10-20%. Most people anchor on the 92% accuracy."
+                    },
+                    {
+                        text: "You interview well for a job. The hiring manager says they'll decide within a week and seemed enthusiastic. What is the probability you get an offer?",
+                        baseline: 40,
+                        feedback: "Hiring processes are unpredictable. Even strong interviews face competition you don't see. Typical success rate after a good interview is 30-50%. People overestimate based on positive signals and optimism bias."
+                    },
+                    {
+                        text: "You're learning a new skill and practice deliberately for 30 minutes daily. What is the probability you'll still be practicing in 6 months?",
+                        baseline: 25,
+                        feedback: "Habit persistence data shows only 20-30% of people maintain new habits beyond 3 months. Most vastly overestimate their future commitment due to planning fallacy and present-moment motivation."
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            belief: {
+                statements: [
+                    "AI should replace most human decision-making in areas where it performs better than humans.",
+                    "Emotional intelligence matters more than analytical intelligence for life success.",
+                    "Free markets almost always produce better outcomes than government regulation.",
+                    "Democracy is the best political system humanity has developed so far."
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            bias: {
+                scenarios: [
+                    {
+                        situation: "You find out your colleague was promoted instead of you.",
+                        options: [
+                            { text: "This is unfair", bias: "Fundamental Attribution Error (external circumstances for you, internal traits for others)" },
+                            { text: "I must not be good enough", bias: "Self-serving Bias (internalizing failure)" },
+                            { text: "Politics are clearly involved", bias: "Conspiracy Bias (assuming hidden agendas without evidence)" },
+                            { text: "I need more information about the decision criteria", bias: "Rational Pause (best response)" }
+                        ]
+                    },
+                    {
+                        situation: "Your message was read 8 hours ago with no reply.",
+                        options: [
+                            { text: "They're ignoring me on purpose", bias: "Mind Reading / Personalization (assuming intent)" },
+                            { text: "They must be upset with me", bias: "Negative Inference (jumping to worst case)" },
+                            { text: "They're probably busy", bias: "Rational Baseline (most likely explanation)" },
+                            { text: "I should send a follow-up immediately", bias: "Action Bias (need to do something to reduce discomfort)" }
+                        ]
+                    },
+                    {
+                        situation: "Someone criticizes your work in a meeting.",
+                        options: [
+                            { text: "They're trying to make me look bad", bias: "Hostile Attribution Bias" },
+                            { text: "My work really is subpar", bias: "Overgeneralization from single instance" },
+                            { text: "They might have valid points worth considering", bias: "Intellectual Humility (best response)" },
+                            { text: "I need to defend myself right now", bias: "Ego Threat Response" }
+                        ]
+                    },
+                    {
+                        situation: "You made a mistake that cost your team time.",
+                        options: [
+                            { text: "Anyone would have made this mistake", bias: "Self-serving Bias (externalizing)" },
+                            { text: "I always mess things up", bias: "Overgeneralization / Catastrophizing" },
+                            { text: "The process should have caught this", bias: "Blame Shifting" },
+                            { text: "I made an error and can learn from it", bias: "Rational Accountability (best response)" }
+                        ]
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            narrative: {
+                scenarios: [
+                    {
+                        data: "Your message was read. No reply for 8 hours.",
+                        correctFacts: ["Message was sent", "Message was read", "No reply received", "8 hours have passed"],
+                        feedback: "Facts are value-neutral observations. Stories add interpretation, emotion, and causation. Notice how your mind wants to construct meaning."
+                    },
+                    {
+                        data: "Your proposal received one positive comment and three questions asking for clarification.",
+                        correctFacts: ["One positive comment", "Three questions", "Questions asked for clarification"],
+                        feedback: "Pure data contains no judgment. Questions are not rejection. Your narrative might interpret curiosity as criticism."
+                    },
+                    {
+                        data: "You applied to 20 jobs. You received 2 interview requests and 18 non-responses.",
+                        correctFacts: ["20 applications sent", "2 interview requests received", "18 non-responses"],
+                        feedback: "Numbers tell one story. Your interpretation tells another. A 10% response rate is actually typical, but narratives about 'failure' distort this."
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            identity: {
+                prompts: [
+                    "I am the type of person who...",
+                    "I never...",
+                    "I always...",
+                    "People know me as someone who..."
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            ignorance: {
+                topics: [
+                    { name: "Climate change policy", category: "Public Affairs" },
+                    { name: "Machine learning algorithms", category: "Technology" },
+                    { name: "Monetary policy and inflation", category: "Economics" },
+                    { name: "Genetic engineering ethics", category: "Science & Ethics" },
+                    { name: "Middle East geopolitics", category: "International Relations" }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            coexistence: {
+                scenarios: [
+                    {
+                        situation: "An AI tool recommends you invest in a particular stock. The recommendation contradicts your intuition, which tells you the company's fundamentals are weak.",
+                        options: [
+                            { text: "Follow the AI recommendation", trap: "Automation Bias: over-trusting AI" },
+                            { text: "Ignore the AI completely", trap: "Dismissing data due to ego" },
+                            { text: "Ask the AI to explain its reasoning, then decide", trap: "Appropriate supervision (best)" },
+                            { text: "Compromise by investing half the amount", trap: "Satisficing without understanding" }
+                        ]
+                    },
+                    {
+                        situation: "AI-generated research supports your existing political belief with compelling-looking data and charts.",
+                        options: [
+                            { text: "Share it immediately because it validates your view", trap: "Confirmation Bias amplified by AI authority" },
+                            { text: "Verify the data sources and methodology first", trap: "Critical verification (best)" },
+                            { text: "Dismiss it because AI is biased", trap: "Blanket distrust" },
+                            { text: "Trust it because AI is objective", trap: "Naive trust in AI neutrality" }
+                        ]
+                    },
+                    {
+                        situation: "An AI gives you a medical diagnosis with 68% confidence. You feel fine and show no symptoms.",
+                        options: [
+                            { text: "Book an appointment with a doctor", trap: "Appropriate escalation (best)" },
+                            { text: "Ignore it because the confidence is low", trap: "Misunderstanding probability" },
+                            { text: "Trust the AI and start treatment", trap: "Dangerous automation bias" },
+                            { text: "Run the test again to see if the result changes", trap: "Misunderstanding how AI works" }
+                        ]
+                    },
+                    {
+                        situation: "You're hiring. AI screening ranks a candidate low, but their cover letter shows unique insight and experience.",
+                        options: [
+                            { text: "Interview them anyway", trap: "Human judgment override (best)" },
+                            { text: "Trust the AI ranking system", trap: "Automation bias" },
+                            { text: "Ask the AI why it ranked them low", trap: "Good, but incomplete without override" },
+                            { text: "Adjust the AI's parameters", trap: "Addressing the tool, not the decision" }
+                        ]
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            reverseFailure: {
+                scenarios: [
+                    {
+                        goal: "Become indispensable in an AI-dominated economy",
+                        failurePaths: [
+                            "Stop learning new skills",
+                            "Outsource all thinking to AI",
+                            "Avoid uncertainty and difficult problems",
+                            "Trust AI recommendations blindly",
+                            "Specialize in easily automated tasks",
+                            "Never question your assumptions"
+                        ],
+                        successInversions: [
+                            "Commit to continuous learning, especially meta-skills AI can't replicate",
+                            "Use AI as a tool while maintaining your own critical thinking",
+                            "Deliberately seek uncertainty and complexity where humans excel",
+                            "Supervise AI outputs with informed skepticism",
+                            "Build expertise in judgment, creativity, and human-centered work",
+                            "Regularly audit and update your mental models"
+                        ]
+                    },
+                    {
+                        goal: "Build strong collaborative relationships at work",
+                        failurePaths: [
+                            "Never ask for help or admit uncertainty",
+                            "Take credit for others' ideas",
+                            "Communicate only when necessary",
+                            "Dismiss feedback that challenges you",
+                            "Compete rather than cooperate",
+                            "Make decisions without consulting stakeholders"
+                        ],
+                        successInversions: [
+                            "Practice intellectual humility and openly acknowledge gaps",
+                            "Actively credit others and share recognition",
+                            "Over-communicate and seek diverse perspectives",
+                            "Welcome critical feedback as a growth tool",
+                            "Create win-win outcomes and collaborative value",
+                            "Include relevant voices before making decisions"
+                        ]
+                    },
+                    {
+                        goal: "Maintain cognitive independence in the age of information overload",
+                        failurePaths: [
+                            "Consume content passively without reflection",
+                            "Only read sources that confirm your beliefs",
+                            "React emotionally to provocative content",
+                            "Form opinions based on headlines and summaries",
+                            "Let algorithms choose what you see",
+                            "Mistake confidence for competence"
+                        ],
+                        successInversions: [
+                            "Actively interrogate and synthesize information",
+                            "Deliberately seek disconfirming evidence",
+                            "Pause emotional reactions and analyze triggers",
+                            "Read primary sources and full contexts",
+                            "Curate your information diet intentionally",
+                            "Calibrate confidence against actual knowledge depth"
+                        ]
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            emotionalSignal: {
+                scenarios: [
+                    {
+                        situation: "You see a colleague present an idea that's very similar to one you shared privately with them weeks ago. They don't mention you.",
+                        emotions: ["Anger", "Betrayal", "Confusion", "Indifference"],
+                        correctEmotion: "Betrayal",
+                        trigger: "Perceived intellectual theft and lack of recognition",
+                        belief: "I deserve credit for my contributions; trust should be reciprocated",
+                        distortion: "Mind-reading (assuming intent), Personalization (may be coincidence or oversight)",
+                        insight: "Status threat + fairness violation. This combination creates intense emotional reaction. Before confronting, gather data: did they actually hear your idea? Could they have developed it independently?"
+                    },
+                    {
+                        situation: "You scroll social media and see peers announcing promotions, achievements, and exotic vacations. You're having an ordinary week.",
+                        emotions: ["Envy", "Inadequacy", "Happiness for them", "Motivation"],
+                        correctEmotion: "Envy",
+                        trigger: "Social comparison and relative status assessment",
+                        belief: "My worth is measured against others' visible success",
+                        distortion: "Comparison bias (highlight reel vs. behind the scenes), Relative deprivation",
+                        insight: "This is social media's core psychological mechanism. You're comparing your internal experience to others' curated external presentation. Classic envy trigger with no useful information."
+                    },
+                    {
+                        situation: "Your team decides to move forward with a strategy you argued against. You were outvoted but not convinced.",
+                        emotions: ["Frustration", "Vindication-seeking", "Relief", "Acceptance"],
+                        correctEmotion: "Frustration",
+                        trigger: "Loss of influence and control over outcomes",
+                        belief: "My expertise and judgment should carry weight in decisions",
+                        distortion: "Ego attachment to being right, difficulty with intellectual humility",
+                        insight: "Status threat + competence signaling. You may be more invested in being right than in the best outcome. Watch for confirmation bias as you monitor results."
+                    },
+                    {
+                        situation: "Your group chat is extremely active with plans you weren't invited to join.",
+                        emotions: ["Exclusion anxiety", "Indifference", "Curiosity", "Relief"],
+                        correctEmotion: "Exclusion anxiety",
+                        trigger: "Social belonging threat",
+                        belief: "Being excluded means I'm not valued or liked",
+                        distortion: "Catastrophizing, Mind-reading (assuming negative intent or judgment)",
+                        insight: "Fear of exclusion is a primal social emotion. Often triggered by logistical coincidence rather than deliberate rejection. The intensity of your reaction reveals how much you derive identity from group belonging."
+                    },
+                    {
+                        situation: "You read a news story about an injustice that violates your core values. The comment section is filled with people defending the action.",
+                        emotions: ["Moral outrage", "Confusion", "Curiosity", "Apathy"],
+                        correctEmotion: "Moral outrage",
+                        trigger: "Values violation + perception of moral consensus breakdown",
+                        belief: "Certain moral principles should be universal and obvious",
+                        distortion: "Moral certainty, Dehumanization of those who disagree, Motivated reasoning",
+                        insight: "Moral outrage feels righteous but often clouds judgment. It signals deep values, but the intensity can prevent understanding different perspectives. Algorithms amplify this emotion because it drives engagement."
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            },
+            uncertaintyTolerance: {
+                scenarios: [
+                    {
+                        situation: "Your company is deciding whether to enter a new market. You have solid data on 60% of key factors, but major unknowns remain about regulatory environment and competitor response.",
+                        knownFactors: [
+                            "Market size: $2.4B annually",
+                            "Customer demand indicators: positive",
+                            "Your company's capabilities: strong fit",
+                            "Initial investment required: $5M",
+                            "Payback period if successful: 2-3 years"
+                        ],
+                        unknownFactors: [
+                            "Regulatory approval timeline (could be 6 months or 3 years)",
+                            "How entrenched competitors will respond",
+                            "Whether a new technology might disrupt this market",
+                            "Local market conditions you can't assess from outside"
+                        ],
+                        options: [
+                            { text: "Postpone until you have more information", pattern: "Analysis paralysis / Uncertainty avoidance" },
+                            { text: "Move forward with a pilot program and adaptive strategy", pattern: "Appropriate risk-taking with learning (best)" },
+                            { text: "Commit fully based on the 60% you know", pattern: "Overconfidence / Ignoring uncertainty" },
+                            { text: "Demand your team fills all information gaps first", pattern: "False precision / Unrealistic expectations" }
+                        ]
+                    },
+                    {
+                        situation: "You're hiring for a critical role. One candidate has perfect credentials but gave mediocre interview answers. Another has unconventional background but demonstrated exceptional thinking. References are mixed for both.",
+                        knownFactors: [
+                            "Candidate A: Top-tier education, 10 years experience, industry knowledge",
+                            "Candidate B: Non-traditional path, proven problem-solving, high learning agility",
+                            "Team needs: Innovation and execution balance",
+                            "Role complexity: High ambiguity, evolving requirements"
+                        ],
+                        unknownFactors: [
+                            "How either candidate performs under real work pressure",
+                            "Cultural fit with your specific team dynamics",
+                            "Whether credentials predict performance in your context",
+                            "Each candidate's growth trajectory over next 2-3 years"
+                        ],
+                        options: [
+                            { text: "Choose Candidate A for lower risk", pattern: "Credentialism / Risk aversion" },
+                            { text: "Choose Candidate B for higher upside", pattern: "Overvaluing novelty / Recency bias" },
+                            { text: "Create a paid trial project for both", pattern: "Adaptive strategy reducing uncertainty (best)" },
+                            { text: "Keep searching for a perfect candidate", pattern: "Maximizing / Perfectionism" }
+                        ]
+                    },
+                    {
+                        situation: "You need to make a strategic technology bet for your organization. Emerging tech could be transformative or could fizzle. Waiting might mean falling behind competitors. Early adoption might mean costly dead-end.",
+                        knownFactors: [
+                            "Technology shows promising early results",
+                            "Three competitors are experimenting with it",
+                            "Implementation would require significant investment",
+                            "Your team has capacity to execute",
+                            "Current technology stack is adequate but aging"
+                        ],
+                        unknownFactors: [
+                            "Whether this technology will reach maturity",
+                            "What standards or dominant designs will emerge",
+                            "How quickly competitors are really moving",
+                            "Whether a better alternative might appear soon",
+                            "True total cost of ownership over time"
+                        ],
+                        options: [
+                            { text: "Wait and observe for 12 months", pattern: "Excessive caution / Fast-follower risk" },
+                            { text: "Invest in small-scale experimentation immediately", pattern: "Adaptive learning strategy (best)" },
+                            { text: "Commit to full implementation now", pattern: "Overconfidence / FOMO-driven" },
+                            { text: "Conduct extensive analysis before deciding", pattern: "False precision / Analysis paralysis" }
+                        ]
+                    }
+                ],
+                currentIndex: 0,
+                responses: []
+            }
+        };
+
+        // Module Initialization
+        function initModule(moduleId) {
+            const module = modules[moduleId];
+            module.currentIndex = 0;
+            module.responses = [];
+            renderModule(moduleId);
+        }
+
+        // Completion Tracking
+        function markModuleComplete(moduleId) {
+            let completed = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            if (!completed.includes(moduleId)) {
+                completed.push(moduleId);
+                localStorage.setItem('completedModules', JSON.stringify(completed));
+                updateCompletionUI();
+            }
+        }
+
+        function updateCompletionUI() {
+            const completed = JSON.parse(localStorage.getItem('completedModules') || '[]');
+            document.getElementById('completedCount').textContent = completed.length;
+            
+            if (completed.length > 0) {
+                document.getElementById('completionTracker').style.display = 'block';
+            }
+            
+            // Show certificate button if all 10 modules are complete
+            if (completed.length === 10) {
+                document.getElementById('certificateButton').style.display = 'block';
+            }
+            
+            // Update module cards
+            document.querySelectorAll('.module-card').forEach(card => {
+                const moduleId = card.getAttribute('data-module');
+                if (completed.includes(moduleId)) {
+                    card.classList.add('completed');
+                } else {
+                    card.classList.remove('completed');
+                }
+            });
+        }
+
+        // Initialize completion UI on load
+        window.addEventListener('DOMContentLoaded', updateCompletionUI);
+
+        // Render Functions
+        function renderModule(moduleId) {
+            switch(moduleId) {
+                case 'calibration':
+                    renderCalibration();
+                    break;
+                case 'belief':
+                    renderBelief();
+                    break;
+                case 'bias':
+                    renderBias();
+                    break;
+                case 'narrative':
+                    renderNarrative();
+                    break;
+                case 'identity':
+                    renderIdentity();
+                    break;
+                case 'ignorance':
+                    renderIgnorance();
+                    break;
+                case 'coexistence':
+                    renderCoexistence();
+                    break;
+                case 'reverseFailure':
+                    renderReverseFailure();
+                    break;
+                case 'emotionalSignal':
+                    renderEmotionalSignal();
+                    break;
+                case 'uncertaintyTolerance':
+                    renderUncertaintyTolerance();
+                    break;
+            }
+        }
+
+        // Calibration Arena
+        function renderCalibration() {
+            const module = modules.calibration;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('calibrationProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">${scenario.text}</div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>0%</span>
+                            <span>50%</span>
+                            <span>100%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" class="slider" id="probSlider">
+                        <div class="slider-value"><span id="probValue">50</span>%</div>
+                    </div>
+                </div>
+                <div id="calibrationFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="submitCalibration()">Submit Prediction</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('calibrationContent').innerHTML = html;
+
+            document.getElementById('probSlider').addEventListener('input', function(e) {
+                document.getElementById('probValue').textContent = e.target.value;
+            });
+        }
+
+        function submitCalibration() {
+            const module = modules.calibration;
+            const scenario = module.scenarios[module.currentIndex];
+            const userPrediction = parseInt(document.getElementById('probSlider').value);
+            
+            module.responses.push({
+                prediction: userPrediction,
+                baseline: scenario.baseline,
+                error: Math.abs(userPrediction - scenario.baseline)
+            });
+
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Your prediction: ${userPrediction}% | Baseline: ${scenario.baseline}%</div>
+                    <div class="feedback-text">${scenario.feedback}</div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Calibration Error</div>
+                        <div>You were off by ${Math.abs(userPrediction - scenario.baseline)} percentage points. ${
+                            userPrediction > scenario.baseline ? 'You were overconfident.' : 'You were underconfident.'
+                        }</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('calibrationFeedback').innerHTML = feedbackHtml;
+
+            // Add Continue button instead of automatic advancement
+            const continueButton = `
+                <div class="button-group" style="margin-top: 24px;">
+                    <button class="btn btn-primary" onclick="nextCalibration()">Continue</button>
+                </div>
+            `;
+            document.getElementById('calibrationFeedback').insertAdjacentHTML('beforeend', continueButton);
+        }
+
+        function nextCalibration() {
+            const module = modules.calibration;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderCalibration();
+            } else {
+                showCalibrationResults();
+            }
+        }
+
+        function showCalibrationResults() {
+            const module = modules.calibration;
+            const avgError = module.responses.reduce((sum, r) => sum + r.error, 0) / module.responses.length;
+            const overconfidentCount = module.responses.filter(r => r.prediction > r.baseline).length;
+
+            const html = `
+                <div class="score-display">
+                    <div class="score-number">${avgError.toFixed(1)}</div>
+                    <div class="score-label">Average Calibration Error (percentage points)</div>
+                </div>
+                <div class="feedback-card">
+                    <div class="feedback-title">Your Calibration Profile</div>
+                    <div class="feedback-text">
+                        <p>You were overconfident in ${overconfidentCount} out of ${module.responses.length} predictions.</p>
+                        <p style="margin-top: 16px;">
+                            ${avgError < 15 ? 'Excellent calibration! You have a realistic sense of probability.' :
+                              avgError < 25 ? 'Good calibration. With practice, you can reduce overconfidence further.' :
+                              'Your predictions show significant overconfidence. This is normal but dangerous in high-stakes decisions.'}
+                        </p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Why This Matters</div>
+                        <div>In an AI age, humans will need to assess probabilities constantly: "How confident should I be in this AI output?" Overconfidence leads to poor judgment. Well-calibrated thinking is a survival skill.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('calibration')">Try Again</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('calibrationContent').innerHTML = html;
+            document.getElementById('calibrationProgress').style.width = '100%';
+            markModuleComplete('calibration');
+        }
+
+        // Belief Disassembler
+        function renderBelief() {
+            const module = modules.belief;
+            const statement = module.statements[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.statements.length) * 100;
+            
+            document.getElementById('beliefProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">"${statement}"</div>
+                    <div class="option-group">
+                        <button class="option-btn" onclick="selectBeliefStance('strongly-agree')">Strongly Agree</button>
+                        <button class="option-btn" onclick="selectBeliefStance('agree')">Somewhat Agree</button>
+                        <button class="option-btn" onclick="selectBeliefStance('neutral')">Neutral / Unsure</button>
+                        <button class="option-btn" onclick="selectBeliefStance('disagree')">Somewhat Disagree</button>
+                        <button class="option-btn" onclick="selectBeliefStance('strongly-disagree')">Strongly Disagree</button>
+                    </div>
+                </div>
+                <div id="beliefQuestions"></div>
+                <div class="button-group" style="margin-top: 32px;">
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('beliefContent').innerHTML = html;
+        }
+
+        function selectBeliefStance(stance) {
+            const module = modules.belief;
+            
+            document.querySelectorAll('#belief .option-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            const questionsHtml = `
+                <div class="question-card" style="margin-top: 24px;">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Why do you hold this position?</div>
+                    <div style="font-size: 0.9rem; color: var(--silver); margin-bottom: 12px;">Reflect deeply. No need to type unless you want to.</div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">What evidence would change your mind?</div>
+                    <div style="font-size: 0.9rem; color: var(--silver); margin-bottom: 12px;">If nothing would change your mind, this might be identity, not reasoning.</div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Who benefits from this belief?</div>
+                    <div style="font-size: 0.9rem; color: var(--silver); margin-bottom: 12px;">Beliefs often serve interests. Whose interests does this belief serve?</div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Is this belief linked to your identity?</div>
+                    <div style="font-size: 0.9rem; color: var(--silver); margin-bottom: 12px;">Would changing this belief feel like betraying who you are?</div>
+                </div>
+                <div class="feedback-card">
+                    <div class="feedback-title">The Disassembly Process</div>
+                    <div class="feedback-text">
+                        <p>Strong beliefs often feel like facts. But they're constructions built from experience, identity, and social reinforcement.</p>
+                        <p style="margin-top: 12px;">The goal isn't to abandon your beliefs. It's to hold them consciously, knowing what they're made of and what it would take to revise them.</p>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextBelief()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('beliefQuestions').innerHTML = questionsHtml;
+        }
+
+        function nextBelief() {
+            const module = modules.belief;
+            if (module.currentIndex < module.statements.length - 1) {
+                module.currentIndex++;
+                renderBelief();
+            } else {
+                showBeliefCompletion();
+            }
+        }
+
+        function showBeliefCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Belief Disassembly Complete</div>
+                    <div class="feedback-text">
+                        <p>You've examined several core beliefs. This exercise isn't about changing what you believe, but about understanding how you believe.</p>
+                        <p style="margin-top: 16px;">Beliefs held consciously are stronger than beliefs held automatically. In an age of algorithmic echo chambers, examined beliefs are a form of cognitive autonomy.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">AI-Age Relevance</div>
+                        <div>Algorithms amplify beliefs without examining them. Your feed shows you what you already think, making beliefs feel like universal truths. Regular disassembly prevents ideological capture.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('belief')">Try Different Beliefs</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('beliefContent').innerHTML = html;
+            document.getElementById('beliefProgress').style.width = '100%';
+            markModuleComplete('belief');
+        }
+
+        // Bias Interruption
+        function renderBias() {
+            const module = modules.bias;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('biasProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">${scenario.situation}</div>
+                    <div style="font-size: 0.95rem; color: var(--silver); margin-top: 20px; margin-bottom: 24px;">What's your immediate thought?</div>
+                    <div class="option-group">
+                        ${scenario.options.map((opt, idx) => 
+                            `<button class="option-btn" onclick="selectBiasOption(${idx})">${opt.text}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div id="biasFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('biasContent').innerHTML = html;
+        }
+
+        function selectBiasOption(optionIndex) {
+            const module = modules.bias;
+            const scenario = module.scenarios[module.currentIndex];
+            const selectedOption = scenario.options[optionIndex];
+
+            document.querySelectorAll('#bias .option-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            const isBestResponse = selectedOption.bias.includes('best response');
+            
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">${isBestResponse ? '✓ Rational Response' : 'Bias Detected'}</div>
+                    <div class="feedback-text">
+                        <p><strong>${selectedOption.bias}</strong></p>
+                        <p style="margin-top: 12px;">
+                            ${isBestResponse ? 
+                                'You paused before constructing a narrative. This is the key skill: creating space between stimulus and interpretation.' :
+                                'This thought pattern is a cognitive shortcut. It feels natural but distorts reality. The goal is to notice it happening.'
+                            }
+                        </p>
+                    </div>
+                    ${!isBestResponse ? `
+                        <div class="insight-box" style="margin-top: 20px;">
+                            <div class="insight-title">Why This Matters</div>
+                            <div>AI outputs will trigger these same biases. If you can't catch bias in simple human scenarios, you'll interpret AI results through the same distorted lens.</div>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextBias()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('biasFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextBias() {
+            const module = modules.bias;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderBias();
+            } else {
+                showBiasCompletion();
+            }
+        }
+
+        function showBiasCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Bias Interruption Training Complete</div>
+                    <div class="feedback-text">
+                        <p>You've practiced catching cognitive biases in real-time. The goal isn't to eliminate bias (impossible) but to notice it before it controls your thinking.</p>
+                        <p style="margin-top: 16px;">That split-second pause before reacting is where cognitive autonomy lives. In high-stakes decisions, that pause is everything.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Building The Habit</div>
+                        <div>Practice this in daily life: when you feel a strong emotional reaction, pause and label the bias. "I'm mind reading." "That's attribution error." "I'm catastrophizing." The label weakens the bias.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('bias')">Practice Again</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('biasContent').innerHTML = html;
+            document.getElementById('biasProgress').style.width = '100%';
+            markModuleComplete('bias');
+        }
+
+        // Narrative Distortion Lab
+        function renderNarrative() {
+            const module = modules.narrative;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('narrativeProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; font-weight: 600; margin-bottom: 24px;">Raw Data:</div>
+                    <div style="background: rgba(0, 217, 255, 0.1); padding: 20px; border-radius: 8px; border-left: 4px solid var(--electric); font-size: 1.1rem;">
+                        ${scenario.data}
+                    </div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Separate facts from story.</div>
+                    <div style="font-size: 0.9rem; color: var(--silver); margin-bottom: 16px;">
+                        What are the pure facts? Not what they mean, not why they happened. Just what objectively occurred.
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 12px; color: var(--electric);">Consider these questions:</div>
+                        <div style="font-size: 0.95rem; line-height: 1.8; color: var(--cream);">
+                            • What actually happened? (remove all interpretation)<br>
+                            • What story is your mind constructing about what happened?<br>
+                            • What emotions does the story create?<br>
+                            • What alternative stories could explain the same facts?
+                        </div>
+                    </div>
+                </div>
+                <div id="narrativeFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="showNarrativeFeedback()">See Analysis</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('narrativeContent').innerHTML = html;
+        }
+
+        function showNarrativeFeedback() {
+            const module = modules.narrative;
+            const scenario = module.scenarios[module.currentIndex];
+
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Pure Facts (Map, Not Territory)</div>
+                    <div class="feedback-text">
+                        ${scenario.correctFacts.map(fact => `<p style="margin-bottom: 8px;">• ${fact}</p>`).join('')}
+                    </div>
+                </div>
+                <div class="feedback-card" style="margin-top: 20px;">
+                    <div class="feedback-title">Understanding Narrative Distortion</div>
+                    <div class="feedback-text">
+                        <p>${scenario.feedback}</p>
+                        <p style="margin-top: 16px;">Everything else is story. "They don't care." "I failed." "It's unfair." Those are narratives your mind constructs to make sense of data. But they're not the data itself.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">AI-Age Relevance</div>
+                        <div>You will constantly interpret AI outputs through your emotional narratives. "The AI rejected me." "The algorithm is biased against people like me." Map and territory distinction prevents emotional hijacking.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextNarrative()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('narrativeFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextNarrative() {
+            const module = modules.narrative;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderNarrative();
+            } else {
+                showNarrativeCompletion();
+            }
+        }
+
+        function showNarrativeCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Narrative Lab Complete</div>
+                    <div class="feedback-text">
+                        <p>You've practiced separating what happened from the story you tell about what happened. This is one of the most powerful cognitive skills.</p>
+                        <p style="margin-top: 16px;">Most suffering comes from stories, not facts. Most bad decisions come from acting on stories as if they were facts.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Daily Practice</div>
+                        <div>When something bothers you, ask: "What actually happened?" vs "What story am I telling about what happened?" The gap between these is where clarity lives.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('narrative')">Practice Again</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('narrativeContent').innerHTML = html;
+            document.getElementById('narrativeProgress').style.width = '100%';
+            markModuleComplete('narrative');
+        }
+
+        // Identity Stress Test
+        function renderIdentity() {
+            const module = modules.identity;
+            const prompt = module.prompts[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.prompts.length) * 100;
+            
+            document.getElementById('identityProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">"${prompt}"</div>
+                    <div style="font-size: 0.95rem; color: var(--silver); margin-top: 20px; margin-bottom: 16px;">
+                        Think of something that feels core to who you are.
+                    </div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Now challenge it:</div>
+                    <div style="margin-top: 20px;">
+                        <div style="font-weight: 600; margin-bottom: 12px; color: var(--electric);">Consider:</div>
+                        <div style="font-size: 0.95rem; line-height: 1.8; color: var(--cream);">
+                            • Can you think of three times you did the opposite?<br>
+                            • What happens if this identity disappears tomorrow?<br>
+                            • Who are you without this trait?<br>
+                            • Is this identity serving you, or limiting you?
+                        </div>
+                    </div>
+                </div>
+                <div class="feedback-card" style="margin-top: 24px;">
+                    <div class="feedback-title">Why This Matters</div>
+                    <div class="feedback-text">
+                        <p>Rigid identities create rigid thinking. "I'm not a math person" stops you from learning quantitative skills. "I'm an introvert" stops you from developing social capabilities when needed.</p>
+                        <p style="margin-top: 12px;">Identity statements that start with "I'm the type of person who..." often become self-fulfilling prophecies. They close doors before you try them.</p>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextIdentity()">Continue</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('identityContent').innerHTML = html;
+        }
+
+        function nextIdentity() {
+            const module = modules.identity;
+            if (module.currentIndex < module.prompts.length - 1) {
+                module.currentIndex++;
+                renderIdentity();
+            } else {
+                showIdentityCompletion();
+            }
+        }
+
+        function showIdentityCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Identity Stress Test Complete</div>
+                    <div class="feedback-text">
+                        <p>You've examined some of your core identity beliefs. The goal isn't to destroy your sense of self, but to hold it more flexibly.</p>
+                        <p style="margin-top: 16px;">Flexible identities adapt. Rigid identities break under pressure. In an AI age where job categories and skill requirements shift rapidly, identity flexibility is survival.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">AI-Age Relevance</div>
+                        <div>Many people define themselves by their profession: "I'm a lawyer," "I'm a programmer." When AI changes or eliminates your job category, rigid professional identity becomes a crisis. Adaptive identity becomes resilience.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('identity')">Examine Again</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('identityContent').innerHTML = html;
+            document.getElementById('identityProgress').style.width = '100%';
+            markModuleComplete('identity');
+        }
+
+        // Strategic Ignorance Radar
+        function renderIgnorance() {
+            const module = modules.ignorance;
+            const topic = module.topics[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.topics.length) * 100;
+            
+            document.getElementById('ignoranceProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div style="font-size: 0.9rem; color: var(--amber); font-weight: 600; margin-bottom: 12px;">${topic.category}</div>
+                    <div class="question-text">${topic.name}</div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 20px;">Rate your confidence discussing this topic in depth:</div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Not Confident</span>
+                            <span>Very Confident</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="confidenceSlider">
+                        <div class="slider-value"><span id="confidenceValue">5</span>/10</div>
+                    </div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Now assess your actual knowledge:</div>
+                    <div style="font-size: 0.95rem; line-height: 1.8; color: var(--cream); margin-bottom: 20px;">
+                        • How many peer-reviewed papers or primary sources have you read on this?<br>
+                        • Have you studied the underlying data and methodology?<br>
+                        • Or are you mostly repeating summaries, news articles, and opinions?
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Surface Level</span>
+                            <span>Deep Expertise</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="5" class="slider" id="knowledgeSlider">
+                        <div class="slider-value"><span id="knowledgeValue">5</span>/10</div>
+                    </div>
+                </div>
+                <div id="ignoranceFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="analyzeIgnoranceGap()">Analyze Gap</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('ignoranceContent').innerHTML = html;
+
+            document.getElementById('confidenceSlider').addEventListener('input', function(e) {
+                document.getElementById('confidenceValue').textContent = e.target.value;
+            });
+
+            document.getElementById('knowledgeSlider').addEventListener('input', function(e) {
+                document.getElementById('knowledgeValue').textContent = e.target.value;
+            });
+        }
+
+        function analyzeIgnoranceGap() {
+            const confidence = parseInt(document.getElementById('confidenceSlider').value);
+            const knowledge = parseInt(document.getElementById('knowledgeSlider').value);
+            const gap = confidence - knowledge;
+
+            let analysis, insight;
+
+            if (gap > 3) {
+                analysis = "Significant overconfidence detected. Your confidence exceeds your actual knowledge by a substantial margin. This is the Dunning-Kruger effect in action.";
+                insight = "This gap is dangerous in high-stakes decisions. You're likely to speak confidently about things you don't deeply understand. AI age survival requires knowing the limits of your knowledge.";
+            } else if (gap > 0) {
+                analysis = "Mild overconfidence. You're slightly more confident than your knowledge justifies. This is normal but worth monitoring.";
+                insight = "Small gaps accumulate. In complex domains like AI policy or technical decisions, these small overconfidence gaps lead to poor judgment. Consider this a yellow flag.";
+            } else if (gap < -2) {
+                analysis = "Underconfidence detected. You know more than you think you do. This might be impostor syndrome or excessive epistemic humility.";
+                insight = "While overconfidence is dangerous, excessive underconfidence prevents you from contributing valuable knowledge. Your expertise has value even if incomplete.";
+            } else {
+                analysis = "Well-calibrated confidence. Your self-assessment aligns with your actual knowledge. This is rare and valuable.";
+                insight = "Maintain this calibration. Many people lose it as they gain surface-level knowledge from feeds and summaries. Keep checking yourself against primary sources.";
+            }
+
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Confidence Gap: ${gap > 0 ? '+' : ''}${gap} points</div>
+                    <div class="feedback-text">
+                        <p><strong>${analysis}</strong></p>
+                        <p style="margin-top: 16px;">${insight}</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">The Confidence-Knowledge Matrix</div>
+                        <div>
+                            <strong>Low Knowledge + High Confidence = Dangerous</strong><br>
+                            <strong>High Knowledge + Low Confidence = Underutilized</strong><br>
+                            <strong>High Knowledge + High Confidence = Expertise</strong><br>
+                            <strong>Low Knowledge + Low Confidence = Honest Ignorance (good starting point)</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextIgnorance()">Next Topic</button>
+                </div>
+            `;
+
+            document.getElementById('ignoranceFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextIgnorance() {
+            const module = modules.ignorance;
+            if (module.currentIndex < module.topics.length - 1) {
+                module.currentIndex++;
+                renderIgnorance();
+            } else {
+                showIgnoranceCompletion();
+            }
+        }
+
+        function showIgnoranceCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Strategic Ignorance Radar Complete</div>
+                    <div class="feedback-text">
+                        <p>You've mapped the gap between confidence and knowledge across multiple domains. This awareness is the foundation of epistemic humility.</p>
+                        <p style="margin-top: 16px;">The Dunning-Kruger effect means we're most confident when we know the least. Experts know how much they don't know. Novices think they know everything.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">AI-Age Survival Skill</div>
+                        <div>AI will make everyone feel like an instant expert. Ask ChatGPT about quantum computing, get a confident answer, suddenly feel qualified to have opinions. But synthetic confidence isn't knowledge. Your radar for your own ignorance is a survival skill.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('ignorance')">Test Different Topics</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('ignoranceContent').innerHTML = html;
+            document.getElementById('ignoranceProgress').style.width = '100%';
+            markModuleComplete('ignorance');
+        }
+
+        // AI Co-Existence Challenge
+        function renderCoexistence() {
+            const module = modules.coexistence;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('coexistenceProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">${scenario.situation}</div>
+                    <div style="font-size: 0.95rem; color: var(--silver); margin-top: 20px; margin-bottom: 24px;">What do you do?</div>
+                    <div class="option-group">
+                        ${scenario.options.map((opt, idx) => 
+                            `<button class="option-btn" onclick="selectCoexistenceOption(${idx})">${opt.text}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div id="coexistenceFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('coexistenceContent').innerHTML = html;
+        }
+
+        function selectCoexistenceOption(optionIndex) {
+            const module = modules.coexistence;
+            const scenario = module.scenarios[module.currentIndex];
+            const selectedOption = scenario.options[optionIndex];
+
+            document.querySelectorAll('#coexistence .option-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            const isBest = selectedOption.trap.includes('best');
+            
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">${isBest ? '✓ Correct Judgment' : 'Cognitive Trap Identified'}</div>
+                    <div class="feedback-text">
+                        <p><strong>${selectedOption.trap}</strong></p>
+                        <p style="margin-top: 12px;">
+                            ${isBest ? 
+                                'You demonstrated appropriate AI supervision. Neither blind trust nor blanket dismissal. This is the balance required for AI co-existence.' :
+                                'This response shows a common pattern in human-AI interaction. Recognizing these traps is the first step to avoiding them.'
+                            }
+                        </p>
+                    </div>
+                    ${!isBest ? `
+                        <div class="insight-box" style="margin-top: 20px;">
+                            <div class="insight-title">The Supervision Principle</div>
+                            <div>Your job isn't to defer to AI or compete with it. Your job is to supervise it. That means: understand its reasoning, know its limitations, override when appropriate, and never let it make decisions you don't understand.</div>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextCoexistence()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('coexistenceFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextCoexistence() {
+            const module = modules.coexistence;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderCoexistence();
+            } else {
+                showCoexistenceCompletion();
+            }
+        }
+
+        function showCoexistenceCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">AI Co-Existence Training Complete</div>
+                    <div class="feedback-text">
+                        <p>You've practiced the critical skill of AI supervision. This is not about replacing human judgment with AI, nor rejecting AI entirely. It's about using AI as a tool under human supervision.</p>
+                        <p style="margin-top: 16px;">The future belongs to people who know when to trust AI, when to question it, when to override it, and when to combine it with human judgment.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Core Principles</div>
+                        <div>
+                            <strong>1. Never defer to AI you don't understand</strong><br>
+                            <strong>2. AI amplifies your biases (use it carefully)</strong><br>
+                            <strong>3. Demand explainability before trust</strong><br>
+                            <strong>4. Your judgment remains your responsibility</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('coexistence')">Practice Again</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('coexistenceContent').innerHTML = html;
+            document.getElementById('coexistenceProgress').style.width = '100%';
+            markModuleComplete('coexistence');
+        }
+
+        // Reverse Failure Generator
+        function renderReverseFailure() {
+            const module = modules.reverseFailure;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('reverseFailureProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1.1rem; margin-bottom: 24px;">Your Goal:</div>
+                    <div style="background: rgba(78, 205, 196, 0.15); padding: 20px; border-radius: 8px; border-left: 4px solid var(--mint); font-size: 1.2rem; font-weight: 600;">
+                        ${scenario.goal}
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; color: var(--coral); margin-bottom: 20px;">First, imagine failure. How would you guarantee the opposite outcome?</div>
+                    <div style="font-size: 0.95rem; line-height: 2; color: var(--cream);">
+                        ${scenario.failurePaths.map(path => `• ${path}`).join('<br>')}
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 16px;">Reflect on these failure paths:</div>
+                    <div style="font-size: 0.9rem; color: var(--silver); line-height: 1.8;">
+                        • Which of these are you currently doing?<br>
+                        • Which feel most dangerous to your future?<br>
+                        • Which are easiest to slip into without noticing?<br>
+                        • What early warning signs would indicate you're on a failure path?
+                    </div>
+                </div>
+
+                <div id="reverseFailureFeedback"></div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="showReverseFailureSolution()">See Success Strategy</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('reverseFailureContent').innerHTML = html;
+        }
+
+        function showReverseFailureSolution() {
+            const module = modules.reverseFailure;
+            const scenario = module.scenarios[module.currentIndex];
+
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Success Strategy: Invert Every Failure Path</div>
+                    <div class="feedback-text" style="line-height: 2;">
+                        ${scenario.successInversions.map((inv, idx) => 
+                            `<p style="margin-bottom: 12px;"><strong style="color: var(--mint);">${idx + 1}.</strong> ${inv}</p>`
+                        ).join('')}
+                    </div>
+                </div>
+
+                <div class="insight-box" style="margin-top: 24px;">
+                    <div class="insight-title">Why Inversion Works</div>
+                    <div>It's often easier to identify what NOT to do than what TO do. Avoiding stupidity is easier than seeking brilliance. Charlie Munger: "Tell me where I'm going to die, so I never go there." This is strategic meta-planning.</div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextReverseFailure()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('reverseFailureFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextReverseFailure() {
+            const module = modules.reverseFailure;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderReverseFailure();
+            } else {
+                showReverseFailureCompletion();
+            }
+        }
+
+        function showReverseFailureCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Reverse Failure Training Complete</div>
+                    <div class="feedback-text">
+                        <p>You've practiced inversion thinking across multiple domains. This mental model helps you avoid common traps by imagining failure first, then steering away from it.</p>
+                        <p style="margin-top: 16px;">Most people focus only on what they should do. Fewer people identify what they must NOT do. The second approach is often more powerful because it's more specific and actionable.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">AI-Age Application</div>
+                        <div>How to fail in an AI economy: outsource all thinking, stop learning, avoid uncertainty, trust blindly. Invert these, and you have a success strategy. Simple, but not easy.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('reverseFailure')">Practice Different Scenarios</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('reverseFailureContent').innerHTML = html;
+            document.getElementById('reverseFailureProgress').style.width = '100%';
+            markModuleComplete('reverseFailure');
+        }
+
+        // Emotional Signal Detector
+        function renderEmotionalSignal() {
+            const module = modules.emotionalSignal;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('emotionalSignalProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">${scenario.situation}</div>
+                    <div style="font-size: 0.95rem; color: var(--silver); margin-top: 24px; margin-bottom: 16px;">What emotion are you most likely to feel?</div>
+                    <div class="option-group">
+                        ${scenario.emotions.map((emotion, idx) => 
+                            `<button class="option-btn" onclick="selectEmotion('${emotion}')">${emotion}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div id="emotionalSignalFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('emotionalSignalContent').innerHTML = html;
+        }
+
+        function selectEmotion(emotion) {
+            const module = modules.emotionalSignal;
+            const scenario = module.scenarios[module.currentIndex];
+
+            document.querySelectorAll('#emotionalSignal .option-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            const isCorrect = emotion === scenario.correctEmotion;
+            
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">${isCorrect ? '✓ Correct' : 'Different Interpretation'}</div>
+                    <div class="feedback-text">
+                        <p><strong>Primary Emotion: ${scenario.correctEmotion}</strong></p>
+                        <p style="margin-top: 16px;">
+                            <strong>Trigger:</strong> ${scenario.trigger}<br>
+                            <strong>Underlying Belief:</strong> ${scenario.belief}<br>
+                            <strong>Likely Distortion:</strong> ${scenario.distortion}
+                        </p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Emotional Metacognition</div>
+                        <div>${scenario.insight}</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextEmotionalSignal()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('emotionalSignalFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextEmotionalSignal() {
+            const module = modules.emotionalSignal;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderEmotionalSignal();
+            } else {
+                showEmotionalSignalCompletion();
+            }
+        }
+
+        function showEmotionalSignalCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Emotional Signal Detection Complete</div>
+                    <div class="feedback-text">
+                        <p>You've practiced identifying emotional triggers and understanding what they signal. Emotions are data, not directives. They tell you something about your beliefs and perceptions, but they don't dictate your response.</p>
+                        <p style="margin-top: 16px;">The goal isn't to suppress emotions, but to decode them before they distort your judgment. Status threats, moral outrage, envy, and exclusion anxiety all serve evolutionary purposes, but they often misfire in modern contexts.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Building Emotional Metacognition</div>
+                        <div>When you feel a strong emotion, pause and label it. Then ask: What triggered this? What belief underlies it? What distortion might this create? This creates space between feeling and reaction.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('emotionalSignal')">Practice Different Scenarios</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('emotionalSignalContent').innerHTML = html;
+            document.getElementById('emotionalSignalProgress').style.width = '100%';
+            markModuleComplete('emotionalSignal');
+        }
+
+        // Uncertainty Tolerance Meter
+        function renderUncertaintyTolerance() {
+            const module = modules.uncertaintyTolerance;
+            const scenario = module.scenarios[module.currentIndex];
+            const progress = ((module.currentIndex + 1) / module.scenarios.length) * 100;
+            
+            document.getElementById('uncertaintyToleranceProgress').style.width = progress + '%';
+
+            const html = `
+                <div class="question-card">
+                    <div class="question-text">${scenario.situation}</div>
+                </div>
+
+                <div class="question-card">
+                    <div style="font-weight: 600; margin-bottom: 16px; color: var(--mint);">What You Know:</div>
+                    <div style="font-size: 0.95rem; line-height: 1.9; color: var(--cream);">
+                        ${scenario.knownFactors.map(factor => `• ${factor}`).join('<br>')}
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div style="font-weight: 600; margin-bottom: 16px; color: var(--amber);">Critical Unknowns:</div>
+                    <div style="font-size: 0.95rem; line-height: 1.9; color: var(--cream);">
+                        ${scenario.unknownFactors.map(factor => `• ${factor}`).join('<br>')}
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-text" style="font-size: 1rem; margin-bottom: 20px;">Approximately 40% of critical information is missing. What do you do?</div>
+                    <div class="option-group">
+                        ${scenario.options.map((opt, idx) => 
+                            `<button class="option-btn" onclick="selectUncertaintyOption(${idx})">${opt.text}</button>`
+                        ).join('')}
+                    </div>
+                </div>
+
+                <div id="uncertaintyToleranceFeedback"></div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('uncertaintyToleranceContent').innerHTML = html;
+        }
+
+        function selectUncertaintyOption(optionIndex) {
+            const module = modules.uncertaintyTolerance;
+            const scenario = module.scenarios[module.currentIndex];
+            const selectedOption = scenario.options[optionIndex];
+
+            document.querySelectorAll('#uncertaintyTolerance .option-btn').forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            const isBest = selectedOption.pattern.includes('best');
+            
+            const feedbackHtml = `
+                <div class="feedback-card">
+                    <div class="feedback-title">${isBest ? '✓ Adaptive Strategy' : 'Decision Pattern Identified'}</div>
+                    <div class="feedback-text">
+                        <p><strong>${selectedOption.pattern}</strong></p>
+                        <p style="margin-top: 16px;">
+                            ${isBest ? 
+                                'You chose an approach that acknowledges uncertainty while still making progress. This is the key to thriving in ambiguous environments: act with incomplete information while building in learning and adaptation.' :
+                                'This pattern represents a common response to uncertainty. It may work in some contexts, but often reflects an underlying discomfort with ambiguity that can be limiting.'
+                            }
+                        </p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">The Uncertainty Paradox</div>
+                        <div>Waiting for complete information often means never acting. Acting without considering unknowns means ignoring risk. The sweet spot: acknowledge what you don't know, act anyway with appropriate hedges, and build in feedback loops to learn as you go.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="nextUncertaintyTolerance()">Continue</button>
+                </div>
+            `;
+
+            document.getElementById('uncertaintyToleranceFeedback').innerHTML = feedbackHtml;
+        }
+
+        function nextUncertaintyTolerance() {
+            const module = modules.uncertaintyTolerance;
+            if (module.currentIndex < module.scenarios.length - 1) {
+                module.currentIndex++;
+                renderUncertaintyTolerance();
+            } else {
+                showUncertaintyToleranceCompletion();
+            }
+        }
+
+        function showUncertaintyToleranceCompletion() {
+            const html = `
+                <div class="feedback-card">
+                    <div class="feedback-title">Uncertainty Tolerance Training Complete</div>
+                    <div class="feedback-text">
+                        <p>You've practiced decision-making with significant missing information. This is the reality of complex environments: you'll never have complete data, perfect models, or guaranteed outcomes.</p>
+                        <p style="margin-top: 16px;">The AI age amplifies this. Technology moves fast, competitive dynamics shift, and predictions become unreliable. People who freeze without certainty will be left behind. People who act recklessly will crash. The winners will be those who can act decisively while staying adaptive.</p>
+                    </div>
+                    <div class="insight-box" style="margin-top: 20px;">
+                        <div class="insight-title">Core Principle</div>
+                        <div>Don't wait for certainty. Build systems that learn. Small bets, fast feedback, course correction. This is how you thrive when the future is fundamentally unpredictable.</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="startModule('uncertaintyTolerance')">Practice Different Scenarios</button>
+                    <button class="btn btn-secondary" onclick="returnHome()">Back to Home</button>
+                </div>
+            `;
+
+            document.getElementById('uncertaintyToleranceContent').innerHTML = html;
+            document.getElementById('uncertaintyToleranceProgress').style.width = '100%';
+            markModuleComplete('uncertaintyTolerance');
+        }
+
+        // Certificate Functions
+        function promptForCertificate() {
+            document.getElementById('certificateModal').classList.add('active');
+            document.getElementById('participantName').focus();
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').classList.remove('active');
+            document.getElementById('certificateImage').style.display = 'none';
+            document.getElementById('certificateActions').style.display = 'none';
+            document.getElementById('generateButton').style.display = 'block';
+            document.getElementById('participantName').value = '';
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('participantName').value.trim();
+            
+            if (!name) {
+                alert('Please enter your name');
+                return;
+            }
+
+            const canvas = document.getElementById('certificateCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Background with gradient
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#0a0e27');
+            gradient.addColorStop(1, '#1a2332');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Border
+            ctx.strokeStyle = '#00d9ff';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+            
+            // Inner border
+            ctx.strokeStyle = 'rgba(0, 217, 255, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(60, 60, canvas.width - 120, canvas.height - 120);
+            
+            // Title
+            ctx.fillStyle = '#00d9ff';
+            ctx.font = 'bold 72px serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Certificate of Completion', canvas.width / 2, 180);
+            
+            // Subtitle
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '32px sans-serif';
+            ctx.fillText('Cognitive Autonomy Lab', canvas.width / 2, 240);
+            
+            // This certifies text
+            ctx.fillStyle = '#f7f7f2';
+            ctx.font = '28px sans-serif';
+            ctx.fillText('This is to certify that', canvas.width / 2, 340);
+            
+            // Participant name
+            ctx.fillStyle = '#00d9ff';
+            ctx.font = 'bold 56px serif';
+            ctx.fillText(name, canvas.width / 2, 430);
+            
+            // Line under name
+            ctx.strokeStyle = '#4ecdc4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2 - 300, 450);
+            ctx.lineTo(canvas.width / 2 + 300, 450);
+            ctx.stroke();
+            
+            // Completion text
+            ctx.fillStyle = '#f7f7f2';
+            ctx.font = '26px sans-serif';
+            ctx.fillText('has successfully completed all ten modules of the', canvas.width / 2, 520);
+            ctx.fillText('Cognitive Autonomy Lab, demonstrating commitment to', canvas.width / 2, 560);
+            
+            // Skills list
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillStyle = '#4ecdc4';
+            ctx.fillText('Meta-reasoning • Assumption Auditing • Judgment Under Uncertainty', canvas.width / 2, 610);
+            ctx.fillText('Narrative Resistance • Epistemic Independence', canvas.width / 2, 645);
+            
+            // Date
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '22px sans-serif';
+            ctx.fillText(dateStr, canvas.width / 2, 730);
+            
+            // Instructor section
+            ctx.fillStyle = '#f7f7f2';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.fillText('Dr. Babu George', canvas.width / 2, 810);
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '20px sans-serif';
+            ctx.fillText('Course Instructor', canvas.width / 2, 840);
+            ctx.fillText('linkedin.com/in/beingbabu', canvas.width / 2, 865);
+            
+            // Convert canvas to image and display
+            const imgData = canvas.toDataURL('image/png');
+            const img = document.getElementById('certificateImage');
+            img.src = imgData;
+            img.style.display = 'block';
+            
+            // Show download buttons
+            document.getElementById('certificateActions').style.display = 'block';
+            document.getElementById('generateButton').style.display = 'none';
+            
+            // Store for download
+            window.certificateImageData = imgData;
+            window.certificateName = name.replace(/[^a-z0-9]/gi, '_');
+        }
+
+        function downloadCertificate(format) {
+            if (format === 'png') {
+                const link = document.createElement('a');
+                link.download = `Cognitive_Autonomy_Certificate_${window.certificateName}.png`;
+                link.href = window.certificateImageData;
+                link.click();
+            } else if (format === 'pdf') {
+                // For PDF, we'll create a simple PDF with the image
+                // Using a canvas-to-PDF approach
+                const canvas = document.getElementById('certificateCanvas');
+                const imgData = window.certificateImageData;
+                
+                // Create a new window with the image for printing to PDF
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(
+                    '<!DOCTYPE html>' +
+                    '<html>' +
+                    '<head>' +
+                    '<title>Certificate of Completion</title>' +
+                    '<style>' +
+                    'body { margin: 0; padding: 0; }' +
+                    'img { width: 100%; height: auto; }' +
+                    '@media print {' +
+                    'body { margin: 0; }' +
+                    'img { width: 100%; page-break-after: avoid; }' +
+                    '}' +
+                    '</style>' +
+                    '</head>' +
+                    '<body>' +
+                    '<img src="' + imgData + '" alt="Certificate">' +
+                    '<scr' + 'ipt>' +
+                    'window.onload = function() {' +
+                    'window.print();' +
+                    '};' +
+                    '</scr' + 'ipt>' +
+                    '</body>' +
+                    '</html>'
+                );
+                printWindow.document.close();
+            }
+        }
+    </script>
+</body>
+</html>
